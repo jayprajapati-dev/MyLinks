@@ -116,10 +116,12 @@ export default function AddEditModal({ isOpen, onClose, onSave, initialData, fol
 
           <div className="space-y-1.5">
             <Label>Folder <span className="text-muted-foreground font-normal">(optional)</span></Label>
-            <button
-              type="button"
+            <div
+              role="button"
+              tabIndex={0}
               onClick={() => setShowFolderPicker(o => !o)}
-              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border bg-background text-sm hover:border-primary/40 transition-colors"
+              onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setShowFolderPicker(o => !o); } }}
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border bg-background text-sm hover:border-primary/40 transition-colors cursor-pointer select-none"
               data-testid="button-folder-picker"
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -143,7 +145,7 @@ export default function AddEditModal({ isOpen, onClose, onSave, initialData, fol
                   <X className="w-3.5 h-3.5" />
                 </button>
               )}
-            </button>
+            </div>
 
             {showFolderPicker && (
               <div className="border rounded-lg overflow-hidden shadow-sm bg-card">

@@ -210,35 +210,112 @@ export default function Home() {
         )}
 
         {/* Main content — scrolls with the page */}
-        <main className="flex-1 min-w-0 px-4 py-6 pb-24 md:pb-8">
-          <div className="max-w-5xl mx-auto">
-            {links.length === 0 ? (
-              <EmptyState onAdd={openAdd} isSearch={false} />
-            ) : filteredLinks.length === 0 ? (
-              <EmptyState onAdd={() => {}} isSearch={true} query={searchQuery} />
-            ) : viewMode === "table" ? (
-              <LinkTable
-                links={filteredLinks}
-                folders={folders}
-                onEdit={openEdit}
-                onDelete={handleDelete}
-                onRowClick={openDetail}
-              />
-            ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-                {filteredLinks.map((link, i) => (
-                  <LinkCard
-                    key={link.id}
-                    link={link}
-                    folders={folders}
-                    onEdit={() => openEdit(link)}
-                    onDelete={() => handleDelete(link.id)}
-                    onDetails={() => openDetail(link)}
-                    index={i}
-                  />
-                ))}
+        <main className="flex-1 min-w-0 pb-24 md:pb-8">
+          {/* Horizontal folder chips bar — shown when folders exist */}
+          {(folders.length > 0 || uncategorizedCount > 0) && (
+            <div
+              className="border-b border-border bg-card/30 px-4 py-2.5"
+              data-testid="folder-chips-bar"
+            >
+              <div
+                className="flex items-center gap-2 overflow-x-auto no-scrollbar"
+                style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+              >
+                {/* All chip */}
+                <button
+                  onClick={() => setSelectedFolderId("all")}
+                  className={`flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border transition-all whitespace-nowrap ${
+                    selectedFolderId === "all"
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
+                  }`}
+                  data-testid="chip-all"
+                >
+                  All · {links.length}
+                </button>
+
+                {/* All folders flat — ordered by name */}
+                {[...folders]
+                  .sort((a, b) => a.name.localeCompare(b.name))
+                  .map(folder => {
+                    const count = linkCounts[folder.id] ?? 0;
+                    const isSelected = selectedFolderId === folder.id;
+                    return (
+                      <button
+                        key={folder.id}
+                        onClick={() => setSelectedFolderId(folder.id)}
+                        className={`flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                          isSelected
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
+                        }`}
+                        data-testid={`chip-folder-${folder.id}`}
+                      >
+                        <span>{folder.name}</span>
+                        {count > 0 && (
+                          <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                            isSelected ? "bg-primary-foreground/20" : "bg-muted"
+                          }`}>
+                            {count}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+
+                {/* Uncategorized chip */}
+                {uncategorizedCount > 0 && (
+                  <button
+                    onClick={() => setSelectedFolderId("uncategorized")}
+                    className={`flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                      selectedFolderId === "uncategorized"
+                        ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                        : "bg-card text-muted-foreground border-border hover:border-primary/40 hover:text-foreground"
+                    }`}
+                    data-testid="chip-uncategorized"
+                  >
+                    <span>Uncategorized</span>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${
+                      selectedFolderId === "uncategorized" ? "bg-primary-foreground/20" : "bg-muted"
+                    }`}>
+                      {uncategorizedCount}
+                    </span>
+                  </button>
+                )}
               </div>
-            )}
+            </div>
+          )}
+
+          <div className="px-4 py-6">
+            <div className="max-w-5xl mx-auto">
+              {links.length === 0 ? (
+                <EmptyState onAdd={openAdd} isSearch={false} />
+              ) : filteredLinks.length === 0 ? (
+                <EmptyState onAdd={() => {}} isSearch={true} query={searchQuery} />
+              ) : viewMode === "table" ? (
+                <LinkTable
+                  links={filteredLinks}
+                  folders={folders}
+                  onEdit={openEdit}
+                  onDelete={handleDelete}
+                  onRowClick={openDetail}
+                />
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                  {filteredLinks.map((link, i) => (
+                    <LinkCard
+                      key={link.id}
+                      link={link}
+                      folders={folders}
+                      onEdit={() => openEdit(link)}
+                      onDelete={() => handleDelete(link.id)}
+                      onDetails={() => openDetail(link)}
+                      index={i}
+                    />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </main>
       </div>
