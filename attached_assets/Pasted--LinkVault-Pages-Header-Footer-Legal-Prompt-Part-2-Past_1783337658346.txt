@@ -1,0 +1,89 @@
+# LinkVault — Pages, Header, Footer & Legal Prompt (Part 2)
+
+Paste this as a follow-up prompt in the same Lovable project (after Part 1 is built), so it adds proper navigation and supporting pages.
+
+---
+
+## 1. HEADER (Global, all pages)
+
+- Sticky top header, dark premium accent background (matches the app's dark accent zones from Part 1).
+- Left: App logo/name ("LinkVault") — clicking it always goes back to the Home/App page.
+- Right: Simple nav links — **Home**, **How to Use**, **About**, and a hamburger menu on mobile that expands these into a dropdown.
+- On the main app page (Home), header also contains Search bar + Add Link button as built in Part 1 — on other pages (About, How to Use, Privacy, Terms), header just shows nav, no search/add button.
+- Header must stay clean and consistent in style across every page — same fonts, same dark tone, no visual mismatch.
+
+## 2. FOOTER (Global, all pages)
+
+- Simple, minimal footer, light background matching the body theme.
+- Contains:
+  - App name + one-line tagline (e.g. "Save what matters. Find it instantly.")
+  - Links: **About**, **How to Use**, **Privacy Policy**, **Terms & Conditions**
+  - Small note: "All your data stays on your device. No login, no server storage."
+  - Copyright line with current year, auto-updating (e.g. "© 2026 LinkVault").
+- Footer should not feel cluttered — small text, muted colors, generous spacing, fully responsive (stacks neatly on mobile).
+
+---
+
+## 3. ABOUT PAGE
+
+Create a dedicated `/about` page explaining the full project idea, written in a friendly but professional tone. Include:
+- **What is LinkVault** — a personal link-saving tool for anyone who bookmarks important websites, articles, tools, or resources and struggles to find them again later.
+- **Why it was built** — solves the common problem of scattered bookmarks across browsers/devices, forgotten tabs, and messy bookmark folders; gives one clean, searchable, no-login place to store important links.
+- **Key features** — bullet list: instant save with title + optional category, smart typo-tolerant search, category filters, export/import to move data across devices, fully private (no account, no server, data stays in your browser).
+- **Who it's for** — students, professionals, researchers, or anyone who saves a lot of useful links and wants a fast, distraction-free way to organize them.
+- Include a friendly closing note inviting the user to try it and give feedback.
+- Design: same premium light theme, nice section spacing, maybe a subtle icon or illustration per feature point.
+
+---
+
+## 4. HOW TO USE PAGE
+
+Create a dedicated `/how-to-use` page — a clear, simple step-by-step guide, written for a non-technical user. Structure as numbered steps with short descriptions (and small icons if possible):
+1. **Add a link** — click "+ Add Link", paste the URL, give it a title, optionally pick or create a category, hit save.
+2. **Find a link fast** — use the search bar at the top; even small spelling mistakes will still find the right result.
+3. **Filter by category** — click any category chip to instantly narrow down your list.
+4. **Edit or delete anytime** — use the icons on each saved link card to update details or remove it.
+5. **Back up your data** — use Export to download a backup file; use Import to restore it on a new device or browser.
+6. **Your data stays private** — everything is stored only in your own browser; nothing is sent to any server.
+Include a short FAQ section at the bottom:
+- "Will I lose my data if I clear my browser?" → Yes, so export a backup first.
+- "Do I need to create an account?" → No, LinkVault works with no login at all.
+- "Can I use it on multiple devices?" → Yes, export from one device and import into another.
+
+---
+
+## 5. PRIVACY POLICY PAGE
+
+Create a dedicated `/privacy-policy` page with clear, honest, plain-language content (not generic filler) reflecting how this app actually works:
+- LinkVault does not require any account, login, email, or personal information to use.
+- All saved links, titles, and categories are stored **locally in your browser's storage only** — this data is never transmitted to, or stored on, any external server or database.
+- The developer/site owner has no access to any user's saved data, since nothing leaves the user's device.
+- Exported backup files are downloaded directly to the user's own device and are the user's sole responsibility to store safely.
+- If any basic anonymous analytics (like page visits) are used in the future, mention it would not include personal data or saved link content — otherwise state clearly "This site currently does not use any tracking or analytics."
+- Include a "Changes to this policy" note and a contact mention (placeholder email, user can update later).
+- Include a "Last updated" date field.
+
+---
+
+## 6. TERMS & CONDITIONS PAGE
+
+Create a dedicated `/terms` page covering:
+- The app is provided "as is", free to use, with no guarantees of uptime or data recovery since all data lives in the user's own browser.
+- Users are responsible for backing up their own data via the Export feature; the developer is not liable for any data loss due to browser cache clearing, device change, or browser issues.
+- Users must not use the app to store or link to illegal, harmful, or abusive content.
+- The developer reserves the right to update features, design, or these terms at any time.
+- Include a "Last updated" date field.
+
+---
+
+## 7. GENERAL RULES FOR ALL NEW PAGES
+
+- Reuse the same global Header and Footer on every page — no page should look disconnected from the main app's design.
+- Keep the same light-premium theme with dark accents, consistent fonts, consistent spacing.
+- Fully responsive on mobile and desktop, same quality bar as the main app page.
+- Fast-loading, simple static content — no unnecessary heavy assets.
+- Add proper page titles (browser tab title) for each page, e.g. "About – LinkVault", "How to Use – LinkVault", "Privacy Policy – LinkVault", "Terms & Conditions – LinkVault".
+
+---
+
+Build all of this cleanly, matching the existing app's design language from Part 1, so the whole site feels like one cohesive, polished product.

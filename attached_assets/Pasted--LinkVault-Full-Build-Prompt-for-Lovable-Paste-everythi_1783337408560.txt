@@ -1,0 +1,125 @@
+# LinkVault — Full Build Prompt for Lovable
+
+Paste everything below into Lovable as one prompt.
+
+---
+
+## App Name & Purpose
+Build a premium personal link-saving web app called **"LinkVault"** (suggest 2-3 alternate names too, like "SaveIt", "MyLinks", "Vaultly"). 
+
+Purpose: Let a single user save important website links with a title and optional category, then quickly find them later via fast fuzzy search — all without any login, using only browser localStorage.
+
+---
+
+## 1. DATA MODEL
+
+Each saved link is an object:
+```
+{
+  id: unique string (uuid or timestamp-based),
+  title: string (required),
+  url: string (required, must be valid URL, auto-prepend "https://" if user forgets protocol),
+  category: string or null (optional, e.g. "Work", "Study", "Recipes" — or blank/uncategorized),
+  createdAt: ISO date string (auto-generated on save),
+  updatedAt: ISO date string (updates when edited)
+}
+```
+All links stored as an array under one localStorage key (e.g. `linkvault_data`). Categories are NOT a fixed list — they're derived dynamically from whatever categories exist across saved links, plus user can type a brand new one anytime.
+
+---
+
+## 2. CORE FEATURES (FULL LOGIC)
+
+### A. Add Link
+- A prominent "+ Add Link" button (floating action button on mobile, top-right button on desktop).
+- Opens a clean modal/form with:
+  - **Title** — required text field, error shown if empty on submit.
+  - **URL** — required field, validate it looks like a URL; if user forgets `http://` or `https://`, auto-prepend `https://` before saving.
+  - **Category** — a combo box: shows existing categories as clickable suggestions/chips below the input, but user can also type a brand new category name and hit enter to create it on the fly. Leaving it blank is allowed → link is "Uncategorized".
+- On save: validate → generate id + createdAt → push to localStorage array → close modal → show a brief success toast ("Link saved!") → new link appears at top of list instantly (no page reload).
+
+### B. View Links
+- Default view: all links sorted newest-first, shown as cards.
+- Each card shows: Title (bold, prominent), URL as a smaller muted subtext (truncated with ellipsis if long), Category badge/chip (colored, only if category exists — skip badge entirely if uncategorized), and relative date ("2 days ago", "Just now") with exact date on hover/tap.
+- Clicking anywhere on the card body (except action icons) opens the URL in a **new tab**.
+- Each card has a small "⋮" (more options) menu or visible icons for **Edit** and **Delete**, so clicking the card doesn't conflict with clicking edit/delete.
+
+### C. Edit Link
+- Clicking Edit opens the same modal pre-filled with existing data.
+- User can change Title, URL, or Category (assign a category, change it, or remove it entirely back to Uncategorized).
+- On save: update `updatedAt`, persist to localStorage, update UI instantly.
+
+### D. Delete Link
+- Clicking Delete shows a small inline confirm ("Delete this link?" Yes/Cancel) — no jarring browser `confirm()` popup, use a custom small popover instead.
+- On confirm: remove from array, update localStorage, animate card out smoothly.
+
+### E. Search (Fuzzy, Typo-Tolerant)
+- A prominent search bar pinned at the top, always visible (sticky on scroll).
+- Searches across **Title** and **Category** fields only (not URL).
+- Must be typo-tolerant / fuzzy — use a library like **Fuse.js** so small spelling mistakes still surface the right result (similar to Google's "did you mean" behavior), rather than requiring exact matches.
+- Search updates results live as user types (debounced ~150-200ms so it feels fast but doesn't lag).
+- If zero results: friendly empty state ("No links found for '...'. Try a different search term.")
+
+### F. Category Filter
+- Below the search bar, show all distinct categories that currently exist as clickable filter chips (e.g. "All", "Work", "Study", "Uncategorized").
+- Clicking a chip filters the list to only that category; clicking "All" resets.
+- Category chip list updates dynamically — if last link in a category is deleted, that chip disappears automatically; if a brand-new category is created, a new chip appears automatically.
+- Search and category filter can combine (search within a filtered category).
+
+### G. Export Data
+- A clearly visible "Export" button (e.g. in a settings/menu icon or header).
+- On click: generate a JSON file containing the full links array, trigger browser download (filename like `linkvault-backup-YYYY-MM-DD.json`).
+
+### H. Import Data
+- An "Import" button next to Export, opens a file picker (accept `.json` only).
+- On selecting a valid exported file: parse JSON, validate structure, and **merge** with existing data (don't silently overwrite — either merge and de-duplicate by id/url, or ask user "Merge with existing data or Replace all?" with a simple two-button confirm).
+- If file is invalid/corrupted: show a clear error toast, don't crash the app.
+
+### I. Persistence Logic (No Login)
+- Everything reads/writes directly to `localStorage` — no backend, no database, no account system.
+- Data must survive: hard refresh, closing and reopening the browser, navigating away and back.
+- Data is lost only if the user manually clears browser storage/cache — this should be mentioned briefly in a small help tooltip near Export ("Back up your data anytime using Export, especially before clearing browser data or switching devices").
+
+### J. Empty States & Edge Cases
+- No links saved yet at all: friendly centered illustration/icon + message + prominent "Add your first link" button.
+- Search/filter yields nothing: friendly "no matches" message (different from the true-empty state).
+- Very long titles/URLs: truncate gracefully with ellipsis, full text on hover (desktop) or tap-to-expand (mobile).
+- Duplicate URL being added: allow it, but show a subtle inline warning ("You've already saved this link") without blocking the save.
+
+### K. Future-Proofing (build the structure to allow these later without a rewrite)
+- Code structure should keep data logic (localStorage read/write, search/filter logic) separated from UI components, so a real backend/login system could be added later without rewriting the whole app.
+- Leave room in the data model for optional future fields (e.g. notes, favorite/pin flag) without breaking existing saved data — new fields should default gracefully (e.g. `favorite: false`) if missing from older saved records.
+- Structure the app so sync/login could be added as an *additional* mode later, not a replacement — local-only mode should keep working as the default.
+
+---
+
+## 3. DESIGN REQUIREMENTS
+
+### Overall Theme
+- **Primary theme: Light, premium, minimal** — think soft off-white/cream backgrounds, generous whitespace, subtle shadows (not flat/boring, not cluttered).
+- **Selective dark accents**: header/nav bar or the "Add Link" floating button area can use a deep dark tone (e.g. charcoal/near-black) as a contrast accent against the light body — like a premium SaaS product (e.g. Linear, Notion-style contrast), not a full dark mode toggle, just tasteful dark accents in specific zones (nav, buttons, badges).
+- Typography: clean modern sans-serif, clear hierarchy (bold titles, muted secondary text for URLs/dates).
+- Micro-interactions: smooth hover states, subtle scale/shadow on card hover (desktop), gentle fade/slide transitions when adding/deleting cards — nothing heavy or slow.
+- Category badges: soft pastel background colors, auto-assigned consistently per category name (same category = same color every time).
+
+### Responsiveness
+- **Mobile**: single-column card list, compact spacing, floating "+" button bottom-right, search bar sticky at top, category chips horizontally scrollable.
+- **Desktop**: multi-column grid (2-3 cards per row depending on screen width), search + filters + Add button all visible in a clean header bar, more generous spacing.
+- Must feel fast on both — no layout jank, no oversized unoptimized assets.
+
+### Performance
+- Instant UI updates (no full page reloads) for add/edit/delete/search — all state changes reflected immediately.
+- Fuzzy search must feel fast even with a few hundred saved links (debounce input, don't re-render everything unnecessarily).
+
+---
+
+## 4. TECH NOTES
+- Plain React (or Lovable's default stack) — no backend, no database, no auth service needed.
+- Use `localStorage` for all persistence.
+- Use **Fuse.js** (or equivalent) for fuzzy search.
+- Use `uuid` or `Date.now()`-based IDs for each link.
+- Keep components modular: `AddEditModal`, `LinkCard`, `SearchBar`, `CategoryFilter`, `ExportImport`, `EmptyState`.
+
+---
+
+Build this as a complete, polished, production-ready app in one go, following every detail above.
